@@ -1,0 +1,4 @@
+User-Agent: *
+Disallow: /
+
+Sitemap: https://boschi404.github.io/gm-medical-preview/sitemap.xml
