@@ -490,7 +490,7 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
             </button>
           </div>
 
-          <p class="auth-box"><svg class="icon"><use href="#i-shield-check"/></svg><span>Ambiente di bozza: le modifiche alle specifiche restano solo in questo browser (localStorage), nessun dato viene inviato a un server.</span></p>
+          <p class="auth-box"><svg class="icon"><use href="#i-shield-check"/></svg><span>Ambiente di prova: le modifiche alle specifiche restano solo in questo browser (localStorage), nessun dato viene inviato a un server.</span></p>
         </div>
 
         <div class="auth-links">
@@ -915,15 +915,15 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
 
       init() {
         window.addEventListener('hashchange', () => { this.hash = '#/admin'; history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0); });
-        this.logged = localStorage.getItem(LS_SESS) === 'dev';
+        this.logged = sessionStorage.getItem(LS_SESS) === 'dev';
         this.overrides = loadOverrides();
         this.applyOverrides();
       },
 
       /* --- routing / auth --- */
       get route() { return this.hash.indexOf('#/admin') === 0 ? 'admin' : 'landing'; },
-      devLogin() { this.logged = true; localStorage.setItem(LS_SESS, 'dev'); },
-      logout() { this.logged = false; localStorage.removeItem(LS_SESS); this.closeModal(); history.replaceState(null, '', location.pathname + location.search); },
+      devLogin() { this.logged = true; sessionStorage.setItem(LS_SESS, 'dev'); },
+      logout() { this.logged = false; sessionStorage.removeItem(LS_SESS); this.closeModal(); history.replaceState(null, '', location.pathname + location.search); },
 
       /* --- dati --- */
       applyOverrides() {
