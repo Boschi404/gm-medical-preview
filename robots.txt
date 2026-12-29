@@ -1,5 +1,4 @@
 User-Agent: *
-Allow: /
-Disallow: /styleguide
+Disallow: /
 
-Sitemap: https://www.merlinosaniorthocare.it/sitemap.xml
+Sitemap: https://boschi404.github.io/gm-medical-preview/sitemap.xml
