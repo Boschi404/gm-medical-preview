@@ -366,6 +366,8 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
 .sidebar-foot .avatar{background:#0B6EE1;color:#FFFFFF}
 .auth-logo{display:block;width:auto;height:64px;margin:0 auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Su tablet e telefono i target tappabili salgono a 44px (linee guida WCAG 2.5.8, pubblico che usa il pannello anche da mobile) */
+@media (max-width: 1024px) { .btn{min-height:44px} .btn-icon{width:44px;height:44px} .nav-item{height:44px} .nav-item .nav-count{min-width:24px} .auth-back{min-height:44px;padding:0 8px} .input{height:44px} .search-input{height:44px;min-width:0} .checkbox{min-height:44px;display:inline-flex;align-items:center} button.switch{width:44px;height:44px;border:13px solid transparent;border-radius:999px;background-clip:padding-box} }
 /* --- Informazioni per il catalogo (online, disponibilità, produzione) --- */
 .badge-offline{background:#fee2e2;color:#991b1b;border-color:#fecaca}
 .badge-cat{background:#e0ecfb;color:#09254a;border-color:#b9d3f3}
@@ -601,10 +603,10 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
                 <div class="pbody">
                   <div class="pname" x-text="p.nome.it"></div>
                   <div class="pmeta"><span x-text="brandLine(p)"></span><span>·</span><span class="mono" x-text="p.modello"></span></div>
-                  <div class="catb" x-show="!p.catalogo.online || catLabel(p.catalogo.disponibilita) || catLabel(p.catalogo.produzione)">
+                  <div class="catb" x-show="!p.catalogo.online || catStateLabel(p.catalogo.disponibilita) || catStateLabel(p.catalogo.produzione)">
                     <span class="badge badge-offline" x-show="!p.catalogo.online">Offline</span>
-                    <span class="badge badge-cat" x-show="catLabel(p.catalogo.disponibilita)" x-text="catLabel(p.catalogo.disponibilita)"></span>
-                    <span class="badge badge-cat" x-show="catLabel(p.catalogo.produzione)" x-text="catLabel(p.catalogo.produzione)"></span>
+                    <span class="badge badge-cat" x-show="catStateLabel(p.catalogo.disponibilita)" x-text="catStateLabel(p.catalogo.disponibilita)"></span>
+                    <span class="badge badge-cat" x-show="catStateLabel(p.catalogo.produzione)" x-text="catStateLabel(p.catalogo.produzione)"></span>
                   </div>
                 </div>
               </article>
@@ -883,7 +885,11 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
     'poltrone-alza-persona': 'Poltrone alza-persona e reclinabili',
     'materassi-antidecubito': 'Materassi antidecubito',
     'carrozzine-saliscale': 'Carrozzine saliscale',
-    'propulsione-elettrica': 'Kit di propulsione elettrica'
+    'propulsione-elettrica': 'Kit di propulsione elettrica',
+    'tutori': 'Tutori ortopedici',
+    'magnetoterapia': 'Magnetoterapia',
+    'calzature-ortopediche': 'Calzature ortopediche',
+    'scooter-elettrici': 'Scooter elettrici 4 ruote'
   };
   const LINEA_LABELS = {};
   const SPEC_LABELS = {
@@ -899,7 +905,7 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
     disponibilita: [{ v: 'da-indicare', l: 'Da indicare' }, { v: 'in-magazzino', l: 'In magazzino' }, { v: 'su-ordinazione', l: 'Su ordinazione' }, { v: 'esaurito', l: 'Esaurito' }],
     produzione: [{ v: 'da-indicare', l: 'Da indicare' }, { v: 'in-produzione', l: 'In produzione' }, { v: 'fuori-produzione', l: 'Fuori produzione' }],
   };
-  const CAT_LABEL = { 'da-indicare': '', 'in-magazzino': 'In magazzino', 'su-ordinazione': 'Su ordinazione', esaurito: 'Esaurito', 'in-produzione': 'In produzione', 'fuori-produzione': 'Fuori produzione' };
+  const CAT_STATE_LABEL = { 'da-indicare': '', 'in-magazzino': 'In magazzino', 'su-ordinazione': 'Su ordinazione', esaurito: 'Esaurito', 'in-produzione': 'In produzione', 'fuori-produzione': 'Fuori produzione' };
   function catDefault(p) { return { online: p.stato === 'da-confermare', disponibilita: 'da-indicare', produzione: 'da-indicare' }; }
   function catMerge(p, o) { return Object.assign(catDefault(p), (o && o.catalogo) || {}); }
   const MODALITA_LABELS = { vendita: 'Vendita', noleggio: 'Noleggio', riparazione: 'Riparazione' };
@@ -954,7 +960,7 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
 
   document.addEventListener('alpine:init', () => {
     Alpine.data('app', () => ({
-      CAT_OPTS, CAT_LABEL,
+      CAT_OPTS, CAT_STATE_LABEL,
       /* --- stato --- */
       hash: '#/admin',
       logged: false,
@@ -1076,7 +1082,7 @@ h1,h2,h3{font-family:'Montserrat','Inter',ui-sans-serif,system-ui,sans-serif;let
       resetProduct() { const p = this.current; if (!p) return; delete this.overrides[p.id]; this.persist(); this.applyOverrides(); this.flash('Valori originali ripristinati'); },
       applyOverride(id, fn) { const o = this.overrides[id] || (this.overrides[id] = { specifiche: {}, scheda_extra: [] }); fn(o); this.persist(); },
       /* --- informazioni per il catalogo --- */
-      catLabel(v) { return CAT_LABEL[v] || ''; },
+      catStateLabel(v) { return CAT_STATE_LABEL[v] || ''; },
       isCatModified(p) { const o = p && this.overrides[p.id]; return !!(o && o.catalogo); },
       setCat(k, v) {
         const p = this.current; if (!p) return;
